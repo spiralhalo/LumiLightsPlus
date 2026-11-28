@@ -51,7 +51,7 @@ out float ao_result;
 vec3 getViewPos(vec2 texcoord, in sampler2D target)
 {
 	float depth = texture(target, texcoord).r;
-	vec3  clip	= viewportCoordinatesToNDCCoordinates(texcoord, viewportDepthToNDCDepth(depth));
+	vec3  clip	= viewportCoordinatesToNDCCoordinates(texcoord, depth);
 	vec4  view	= frx_inverseProjectionMatrix * vec4(clip, 1.0);
 
 	return view.xyz / view.w;

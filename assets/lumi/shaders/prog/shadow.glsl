@@ -36,7 +36,7 @@ float simpleShadowFactor(in sampler2DArrayShadow shadowMap, in vec4 shadowViewPo
 
 	vec4 shadowCoords = frx_shadowProjectionMatrix(cascade) * shadowViewPos;
 	if (shadowCoords.xy != clamp(shadowCoords.xy, -1.0, 1.0)) return 1.0; // clamp to border
-	shadowCoords.xyz = shadowCoords.xyz * 0.5 + 0.5; // Transform from screen coordinates to texture coordinates
+	shadowCoords.xyz = clipCoordinatesToViewportCoordinates(shadowCoords); // Transform from screen coordinates to texture coordinates
 
 	return texture(shadowMap, vec4(shadowCoords.xy, float(cascade), shadowCoords.z));
 }
@@ -66,7 +66,7 @@ float calcShadowFactor(in sampler2DArrayShadow shadowMap, vec4 shadowViewPos, ve
 
 	vec4 shadowCoords = frx_shadowProjectionMatrix(cascade) * shadowViewPos;
 	if (shadowCoords.xy != clamp(shadowCoords.xy, -1.0, 1.0)) return 1.0; // clamp to border
-	shadowCoords.xyz = shadowCoords.xyz * 0.5 + 0.5; // Transform from screen coordinates to texture coordinates
+	shadowCoords.xyz = clipCoordinatesToViewportCoordinates(shadowCoords); // Transform from screen coordinates to texture coordinates
 
 #ifdef FILTER_SHADOWS
 	// bias

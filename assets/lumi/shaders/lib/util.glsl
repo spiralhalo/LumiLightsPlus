@@ -24,10 +24,55 @@ float l2_max3(vec3 vec) {
 	return max(vec.x, max(vec.y, vec.z));
 }
 
+float viewportDepthToNDCDepth(float viewportDepth) {
+	// ndc.z is between [0;1]
+	#if defined CANPIPE_Z_ZERO_TO_ONE
+		return viewportDepth;
+	#else
+		return viewportDepth * 2.0 - 1.0;
+	#endif
+}
+
+float NDCDepthToViewportDepth(float ndcDepth) {
+	#if defined CANPIPE_Z_ZERO_TO_ONE
+		return ndcDepth;
+	#else
+		return ndcDepth * 0.5 + 0.5;
+	#endif
+}
+
+vec3 clipCoordinatesToViewportCoordinates(vec4 clipCoords) {
+	vec3 ndc = clipCoords.xyz / clipCoords.w;
+	return vec3(ndc.xy * 0.5 + 0.5, NDCDepthToViewportDepth(ndc.z));
+}
+
+vec3 viewportCoordinatesToNDCCoordinates(vec2 viewportXY, float viewportZ) {
+	return vec3(viewportXY * 2.0 - 1.0, viewportDepthToNDCDepth(viewportZ));
+}
+
+// far and near are swapped
+#if defined CANPIPE_REVERSED_DEPTH
+	const bool depthIsReversed = true;
+	const float depthFar = 0.0;
+	const float depthNear = 1.0;
+#else
+	const bool depthIsReversed = false;
+	const float depthFar = 1.0;
+	const float depthNear = 0.0;
+#endif
+
 // ancient function, do not alter
 float ldepth(float depth) {
+	// https://www.desmos.com/calculator/vgz7c7ei01
 	float nearZ = 0.0001 * (32. * 16.) / frx_viewDistance;
-	const float farZ = 1.0;
+	float farZ = 1.0;
+
+	// https://www.desmos.com/calculator/jverdi3w73
+	if (depthIsReversed) {
+		farZ = nearZ;
+		nearZ = 1.0;
+	}
+
 	return 2.0 * (nearZ * farZ) / (farZ + nearZ - (depth * 2.0 - 1.0) * (farZ - nearZ));
 }
 

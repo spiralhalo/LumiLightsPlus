@@ -81,7 +81,7 @@ void main()
 
 	vec4 temp;
 	
-	temp = frx_inverseViewProjectionMatrix * vec4(2.0 * v_texcoord - 1.0, 2.0 * depth_for_reflection - 1.0, 1.0);
+	temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(v_texcoord, depth_for_reflection), 1.0);
 	vec3 reflection_eyePos = temp.xyz / temp.w;
 
 	if (reflection_criteria)
@@ -127,7 +127,7 @@ void main()
 
 	float depth_minimum = texture(u_color_depth, v_texcoord).r;
 	
-	temp = frx_inverseViewProjectionMatrix * vec4(2.0 * v_texcoord - 1.0, 2.0 * depth_minimum - 1.0, 1.0);
+	temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(v_texcoord, depth_minimum), 1.0);
 	vec3 minimum_eyePos = temp.xyz / temp.w;
 	vec3 minimum_toFrag  = normalize(minimum_eyePos);
 	float minimum_dist = length(minimum_eyePos);
@@ -165,7 +165,7 @@ void main()
 	}
 	#endif
 
-	if (depth_for_fog < 1)
+	if (!depthIsReversed ? depth_for_fog < depthFar : depth_for_fog > depthFar)
 	{
 		vec4 fogged;
 		
@@ -205,7 +205,7 @@ void main()
 	{
 		out_color = hdr_inverseTonemap(premultBlend(after, ldr_tonemap(out_color)));
 		
-		if (depth_minimum < depth_translucent)
+		if (!depthIsReversed ? depth_minimum < depth_translucent : depth_minimum > depth_translucent)
 		{
 			vec4 fogged;
 			
@@ -265,7 +265,7 @@ void main()
 	
 	vec4 color_vanilla_translucent = texture(u_vanilla_transl_color, v_texcoord);
 
-	if (color_vanilla_translucent.a > 0.0 && depth_translucent <= depth_solid)
+	if (color_vanilla_translucent.a > 0.0 && (!depthIsReversed ? depth_translucent <= depth_solid : depth_translucent >= depth_solid))
 	{
 		color_vanilla_translucent.rgb = hdr_fromGamma(color_vanilla_translucent.rgb / color_vanilla_translucent.a);
 		color_vanilla_translucent = vec4(
@@ -286,7 +286,7 @@ void main()
 	vec4 color_entity_hitbox = texture(u_entity_hitbox, v_texcoord);
 	float depth_entity_hitbox = texture(u_entity_hitbox_depth, v_texcoord).r;
 
-	if (color_entity_hitbox.a > 0.0 && depth_entity_hitbox <= depth_solid)
+	if (color_entity_hitbox.a > 0.0 && (!depthIsReversed ? depth_entity_hitbox <= depth_solid : depth_entity_hitbox >= depth_solid))
 	{
 		color_entity_hitbox = vec4(
 			ldr_tonemap(hdr_fromGamma(color_entity_hitbox.rgb / color_entity_hitbox.a)),

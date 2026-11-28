@@ -52,7 +52,7 @@ vec2 calcPrevUv(sampler2D depthBuffer, vec2 currentUv)
 	vec2 prevNdcJitter = taaJitter(v_invSize, frx_renderFrames - 1u);
 
 	float depth = texture(depthBuffer, currentUv).r;
-	vec2 prevUv = (calcPrevNdc(vec3(currentUv * 2.0 - 1.0 - ndcJitter, depth * 2.0 - 1.0)).xy + prevNdcJitter) * 0.5 + 0.5;
+	vec2 prevUv = (calcPrevNdc(viewportCoordinatesToNDCCoordinates(currentUv - ndcJitter*0.5, depth)).xy + prevNdcJitter) * 0.5 + 0.5;
 
 	if (prevUv != clamp(prevUv, 0.0, 1.0))
 	{
@@ -65,7 +65,7 @@ vec2 calcPrevUv(sampler2D depthBuffer, vec2 currentUv)
 float velocityWeight(sampler2D depthBuffer, vec2 currentUv)
 {
 	float depth = texture(depthBuffer, currentUv).r;
-	vec2 prevUv = calcPrevNdc(vec3(currentUv * 2.0 - 1.0, depth * 2.0 - 1.0)).xy * 0.5 + 0.5;
+	vec2 prevUv = calcPrevNdc(viewportCoordinatesToNDCCoordinates(currentUv, depth)).xy * 0.5 + 0.5;
 	return min(1.0, length((currentUv - prevUv) * frxu_size));
 }
 
@@ -159,9 +159,9 @@ void main()
 	float depth		  = texture(u_depthCurrent, v_texcoord).r;
 	float depthHand   = texture(u_depthHand, v_texcoord).r;
 	float topMidDepth = texture(u_depthHand, vec2(0.5, 1.0)).r; // skip if hand render is disabled (F1)
-	bool  isHand	  = depthHand != 1.0 && topMidDepth == 1.0;
+	bool  isHand	  = depthHand != depthFar && topMidDepth == depthFar;
 
-	bool skip = depth == 1. && frx_worldIsEnd == 1; // the end sky is noisy so don't apply TAA (note: true for vanilla)
+	bool skip = depth == depthFar && frx_worldIsEnd == 1; // the end sky is noisy so don't apply TAA (note: true for vanilla)
 		 skip = skip || (isHand && (abs(velocity.x) > v_invSize.x || abs(velocity.y) > v_invSize.y));
 
 	if (skip)

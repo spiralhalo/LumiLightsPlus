@@ -34,16 +34,16 @@ bool decideUnderwater(float depth, float dTrans, bool transIsWater, bool translu
 		if (translucent) {
 			return true;
 		} else {
-			return dTrans >= depth;
+			return !depthIsReversed ? dTrans >= depth : dTrans <= depth;
 		}
 	} else {
-		return dTrans < depth && transIsWater; 
+		return (!depthIsReversed ? dTrans < depth : dTrans > depth) && transIsWater;
 	}
 }
 
 vec2 refractSolidUV(sampler2DArray normalBuffer, sampler2D solidDepthBuffer, float dSolid, float dTrans) {
 #ifdef REFRACTION_EFFECT
-	if (dTrans < dSolid) {
+	if (!depthIsReversed ? dTrans < dSolid : dTrans > dSolid) {
 		const float refractStr = .1;
 
 		float ldepth_range = ldepth(dSolid) - ldepth(dTrans);
@@ -56,7 +56,7 @@ vec2 refractSolidUV(sampler2DArray normalBuffer, sampler2D solidDepthBuffer, flo
 
 		float newDepth = texture(solidDepthBuffer, refractUV).r;
 
-		if (newDepth < dTrans) refractUV = v_texcoord;
+		if (!depthIsReversed ? newDepth < dTrans : newDepth > dTrans) refractUV = v_texcoord;
 
 		return refractUV;
 	} else {

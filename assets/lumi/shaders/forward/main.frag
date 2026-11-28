@@ -190,8 +190,10 @@ void frx_pipelineFragment()
 				#ifdef WATER_FOAM
 				if (fragIsWater) {
 					vec4 solid_eyePos = frx_inverseViewProjectionMatrix * vec4(
-						screenCoord * 2.0 - 1.0,
-						texture(u_vanilla_depth, screenCoord).r * 2.0 - 1.0,
+						viewportCoordinatesToNDCCoordinates(
+							screenCoord,
+							texture(u_vanilla_depth, screenCoord).r
+						),
 						1.0
 					);
 					

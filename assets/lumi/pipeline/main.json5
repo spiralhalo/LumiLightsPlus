@@ -21,6 +21,7 @@
 
 	smoothBrightnessBidirectionaly: true,
 	enablePBR: true,
+	awareOfDepthRangeChanges: true,
 
 	include: [
 		"lumi:pipeline/init.json5",

@@ -52,7 +52,7 @@
 				{
 					// TODO: might as well apply unjitter to root shading eyePos?
 					vec2 uvJitter	   = taaJitter(inv_size, frx_renderFrames);
-					vec4 unjitteredPos = frx_inverseViewProjectionMatrix * vec4(2.0 * texcoord - uvJitter - 1.0, 2.0 * depth - 1.0, 1.0);
+					vec4 unjitteredPos = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(texcoord - uvJitter*0.5, depth), 1.0);
 					adjustedEyePos = unjitteredPos.xyz / unjitteredPos.w;
 				}
 				#endif

@@ -4,7 +4,7 @@
 			name: "frame_data",
 			lod: 0,
 			width: 32,
-            height: 1,
+			height: 1,
 			internalFormat: "RGB16F",
 			pixelFormat: "RGB",
 			pixelDataType: "FLOAT",

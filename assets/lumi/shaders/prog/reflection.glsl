@@ -1,3 +1,5 @@
+#include lumi:shaders/lib/util.glsl
+
 #include lumi:shaders/prog/clouds.glsl
 #include lumi:shaders/prog/fog.glsl
 #include lumi:shaders/prog/shading.glsl
@@ -44,10 +46,19 @@ void clipSides(inout vec3 end, in vec3 start)
 
 vec3 clipNear(vec3 end, vec3 start, float nearZ)
 {
-	if (end.z > nearZ) {
-		float delta = end.z - start.z;
-		float param = (nearZ - start.z) / delta;
-		return start + (end - start) * clamp(param, 0.0, 1.0);
+	if (!depthIsReversed) {
+		if (end.z > nearZ) {
+			float delta = end.z - start.z;
+			float param = (nearZ - start.z) / delta;
+			return start + (end - start) * clamp(param, 0.0, 1.0);
+		}
+	}
+	else {
+		if (end.z < nearZ) {
+			float delta = start.z - end.z;
+			float param = (start.z - nearZ) / delta;
+			return start + (end - start) * (1.0 - clamp(param, 0.0, 1.0));
+		}
 	}
 
 	return end;
@@ -70,7 +81,7 @@ vec3 reflectionMarch_v2(
 	// if (prevFrame)
 	// 	temp = frx_lastProjectionMatrix * vec4(viewStartPos, 1.0);
 	temp = frx_projectionMatrix * vec4(viewStartPos, 1.0);
-	vec3 uvStartPos = temp.xyz / temp.w * 0.5 + 0.5;
+	vec3 uvStartPos = clipCoordinatesToViewportCoordinates(temp);
 
 	float maxTravel = frx_viewDistance;
 
@@ -79,7 +90,7 @@ vec3 reflectionMarch_v2(
 	// if (prevFrame)
 	// 	temp = frx_lastProjectionMatrix * vec4(viewEndPos, 1.0);
 	temp = frx_projectionMatrix * vec4(viewEndPos, 1.0);
-	vec3 uvEndPos = temp.xyz / temp.w * 0.5 + 0.5;
+	vec3 uvEndPos = clipCoordinatesToViewportCoordinates(temp);
 
 	clipSides(uvEndPos, uvStartPos);
 
@@ -100,7 +111,7 @@ vec3 reflectionMarch_v2(
 	for (steps=0; steps < MAXSTEPS && hit < 1.0; steps++) {
 		uvRayPos = uvRayPos + uvMarch;
 		sampledZ = texture(depthBuffer, uvRayPos.xy).r;
-		dZ = uvRayPos.z - sampledZ;
+		dZ = !depthIsReversed ? uvRayPos.z - sampledZ : sampledZ - uvRayPos.z;
 
 		bool edge = marchSign * (sampledZ - lastZ) > 0.0;
 		// inwards reflections look especially wack without thickness limit
@@ -161,11 +172,11 @@ vec4 reflection(
 	vec3 jitterPrc;
 
 	// view bobbing shaking reduction, thanks to fewizz
-	vec4 nearNdc = vec4(screenCoord * 2.0 - 1.0, -1.0, 1.0);
+	vec3 nearNdc = viewportCoordinatesToNDCCoordinates(screenCoord, !depthIsReversed ? -1.0 : 2.0);
 	vec4 nearPos;
 	// if (prevFrame)
 		// nearPos = inverse(frx_lastProjectionMatrix) * nearNdc;
-	nearPos = frx_inverseProjectionMatrix * nearNdc;
+	nearPos = frx_inverseProjectionMatrix * vec4(nearNdc, 1.0);
 	nearPos.xyz /= nearPos.w;
 
 	vec3 viewToEye  = normalize(-viewPos + nearPos.xyz);
@@ -202,11 +213,11 @@ vec4 reflection(
 		vec2 uvFade = smoothstep(0.5, 0.475 + l2_clampScale(0.1, 0.0, viewVertexNormal.z) * 0.024, abs(result.xy - 0.5));
 		result.z *= min(uvFade.x, uvFade.y);
 
-		vec4 reflectedNdc = vec4(result.xy * 2.0 - 1.0, texture(depthBuffer, result.xy).r * 2.0 - 1.0, 1.0);
+		vec3 reflectedNdc = viewportCoordinatesToNDCCoordinates(result.xy, texture(depthBuffer, result.xy).r);
 		vec4 reflectedPos;
 		// if (prevFrame)
 			// reflectedPos = inverse(frx_lastViewProjectionMatrix) * reflectedNdc;
-		reflectedPos = frx_inverseViewProjectionMatrix * reflectedNdc;
+		reflectedPos = frx_inverseViewProjectionMatrix * vec4(reflectedNdc, 1.0);
 		 
 		reflectedPos.xyz /= reflectedPos.w;
 		float dist = length(reflectedPos.xyz);

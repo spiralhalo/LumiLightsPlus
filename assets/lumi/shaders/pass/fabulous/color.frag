@@ -56,12 +56,17 @@ void main()
 	float depth_solid = texture(u_vanilla_depth, uv_solid_refracted).r;
 	float depth_particles = texture(u_particles_depth, v_texcoord).r;
 	float depth_weather = texture(u_weather_depth, v_texcoord).r;
-	float MinimumDepth = min(depth_solid, min(depth_translucent, min(depth_particles, depth_weather)));
+	float MinimumDepth =
+		!depthIsReversed ?
+		min(depth_solid, min(depth_translucent, min(depth_particles, depth_weather))) :
+		max(depth_solid, max(depth_translucent, max(depth_particles, depth_weather)));
 
 	vec4  baseColor_translucent = texture(u_gbuffer_trans, vec3(v_texcoord, ID_TRANS_COLR));
 	{
 		// some solids (e.g. player entity) render after translucent for no good reason
-		baseColor_translucent = depth_solid < depth_translucent ? vec4(0.0) : baseColor_translucent;
+		baseColor_translucent =
+			(!depthIsReversed ? depth_solid < depth_translucent : depth_solid > depth_translucent) ?
+			vec4(0.0) : baseColor_translucent;
 	}
 	vec4  baseLight_translucent = texture(u_gbuffer_lightnormal, vec3(v_texcoord, ID_TRANS_LIGT));
 
@@ -70,7 +75,9 @@ void main()
 	{
 		baseColor_particles.rgb /= (baseColor_particles.a == 0.0) ? 1.0 : baseColor_particles.a;
 		// translucent particles are rendered without solid depth test
-		baseColor_particles = depth_solid < depth_particles ? vec4(0.0) : baseColor_particles;
+		baseColor_particles =
+			(!depthIsReversed ? depth_solid < depth_particles : depth_solid > depth_particles) ?
+			vec4(0.0) : baseColor_particles;
 	}
 
 	vec4  baseColor_weather = texture(u_weather_color, v_texcoord);
@@ -91,7 +98,7 @@ void main()
 
 	vec3 solid_eyePos;
 	{
-		vec4 temp = frx_inverseViewProjectionMatrix * vec4(2.0 * uv_solid_refracted - 1.0, 2.0 * depth_solid - 1.0, 1.0);
+		vec4 temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(uv_solid_refracted, depth_solid), 1.0);
 		solid_eyePos = temp.xyz / temp.w;
 	}
 
@@ -109,7 +116,7 @@ void main()
 			sky_base,
 			u_resources,
 			global_toFrag,
-			(depth_solid == 1.0) ? baseColor_solid.rgb : frx_vanillaClearColor,
+			(depth_solid == depthFar) ? baseColor_solid.rgb : frx_vanillaClearColor,
 			solid_isUnderwater
 		);
 	}
@@ -117,7 +124,7 @@ void main()
 	vec4 solid_output;
 	vec4 solid_fogged_output;
 	{
-		if (depth_solid == 1.0)
+		if (depth_solid == depthFar)
 		{
 			solid_output = sky;
 		}
@@ -165,7 +172,7 @@ void main()
 				baseMisc_solid
 			);
 			
-			if (depth_solid > depth_translucent)
+			if (!depthIsReversed ? depth_solid > depth_translucent : depth_solid < depth_translucent)
 			{
 				// sky reflection behind translucent
 				solid_output += skyReflection(
@@ -222,7 +229,7 @@ void main()
 
 	vec4 particles_output;
 	{
-		vec4 temp = frx_inverseViewProjectionMatrix * vec4(2.0 * v_texcoord - 1.0, 2.0 * depth_particles - 1.0, 1.0);
+		vec4 temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(v_texcoord, depth_particles), 1.0);
 		vec3 particles_eyePos  = temp.xyz / temp.w;
 		vec4 particles_light = texture(u_gbuffer_lightnormal, vec3(v_texcoord, ID_PARTS_LIGT));
 
@@ -274,9 +281,9 @@ void main()
 			#ifndef FORWARD_TRANSLUCENT
 			{
 				// will be used for fog outside of shading
-				vec4 temp = frx_inverseViewProjectionMatrix * vec4(2.0 * v_texcoord - 1.0, 2.0 * depth_translucent - 1.0, 1.0);
+				vec4 temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(v_texcoord, depth_translucent), 1.0);
 				vec3 translucent_eyePos  = temp.xyz / temp.w;
-				
+
 				baseVertNormal_translucent = normalize(baseVertNormal_translucent);
 				vec4 light_translucent = baseLight_translucent;
 
@@ -394,7 +401,7 @@ void main()
 	// TODO: is this slower than insert sort?
 	if (MinimumDepth == depth_translucent)
 	{
-		if (depth_particles < depth_weather)
+		if (!depthIsReversed ? depth_particles < depth_weather : depth_particles > depth_weather)
 		{
 			before2 = particles_output;
 			before1 = weather_output;
@@ -409,7 +416,7 @@ void main()
 	{
 		after2 = particles_output;
 
-		if (depth_translucent < depth_weather)
+		if (!depthIsReversed ? depth_translucent < depth_weather : depth_translucent > depth_weather)
 		{
 			before1 = weather_output;
 		}
@@ -422,7 +429,7 @@ void main()
 	{
 		after2 = weather_output;
 
-		if (depth_translucent < depth_particles)
+		if (!depthIsReversed ? depth_translucent < depth_particles : depth_translucent > depth_particles)
 		{
 			before1 = particles_output;
 		}
@@ -453,12 +460,16 @@ void main()
 	#endif
 	
 	// patch holes in solid fog
-	if (depth_solid < 1.0 && depth_solid > MinimumDepth && depth_solid <= depth_translucent)
+	if (
+		!depthIsReversed ?
+		(depth_solid < depthFar && depth_solid > MinimumDepth && depth_solid <= depth_translucent) :
+		(depth_solid > depthFar && depth_solid < MinimumDepth && depth_solid >= depth_translucent)
+	)
 	{
 		out_after = premultBlend(out_after, ldr_tonemap(solid_fogged_output));
 	}
 
-	if (depth_solid <= depth_translucent) {
+	if (!depthIsReversed ? depth_solid <= depth_translucent : depth_solid >= depth_translucent) {
 		out_albedo = vec4(
 			hdrAlbedo(baseColor_solid),
 			solid_isManaged ? ALBEDO_ALPHA_SOLID : ALBEDO_ALPHA_UNMANAGED

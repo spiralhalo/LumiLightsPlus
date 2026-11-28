@@ -163,7 +163,11 @@
 		},
 		{
 			name: "entity_hitbox",
-			depthAttachment: {image: "entity_hitbox_depth", clearDepth: 1.0},
+			depthAttachment: {
+				image: "entity_hitbox_depth",
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
+			},
 			colorAttachments: [{image: "entity_hitbox", clearColor: 0x00000000}]
 		},
 		{
@@ -172,7 +176,11 @@
 		},
 		{
 			name: "solid",
-			depthAttachment: {image: "vanilla_depth", clearDepth: 1.0},
+			depthAttachment: {
+				image: "vanilla_depth",
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
+			},
 			colorAttachments: [
 				{image: "vanilla_color", clearColor: 0x00000000},
 				{image: "gbuffer_lightnormal", layer: 0, clearColor: 0x00000000},
@@ -184,7 +192,11 @@
 		},
 		{
 			name: "translucent",
-			depthAttachment: {image: "translucent_depth", clearDepth: 1.0},
+			depthAttachment: {
+				image: "translucent_depth",
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
+			},
 			colorAttachments: [
 				{image: "gbuffer_trans",	layer: 0, clearColor: 0x00000000},
 				{image: "gbuffer_lightnormal", layer: 1, clearColor: 0x00000000},
@@ -196,7 +208,11 @@
 		},
 		{
 			name: "particles",
-			depthAttachment: {image: "particles_depth", clearDepth: 1.0},
+			depthAttachment: {
+				image: "particles_depth",
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
+			},
 			colorAttachments: [
 				{image: "gbuffer_trans", layer: 1, clearColor: 0x00000000},
 				{image: "gbuffer_lightnormal", layer: 2, clearColor: 0x00000000},
@@ -204,14 +220,22 @@
 		},
 		{
 			name: "clouds",
-			depthAttachment: {image: "clouds_depth", clearDepth: 1.0},
+			depthAttachment: {
+				image: "clouds_depth",
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
+			},
 			colorAttachments: [
 				{image: "junk_color", clearColor: 0x00000000},
 			]
 		},
 		{
 			name: "weather",
-			depthAttachment: {image: "weather_depth", clearDepth: 1.0},
+			depthAttachment: {
+				image: "weather_depth",
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
+			},
 			colorAttachments: [
 				{image: "weather_color", clearColor: 0x00000000},
 			]

@@ -19,7 +19,7 @@ out vec4 fragColor;
 void main()
 {
 	vec4  albedo   = texture(u_color_others, vec3(v_texcoord, ID_OTHER_ALBEDO));
-	float idLight  = texture(u_vanilla_depth, v_texcoord).r == 1.0
+	float idLight  = texture(u_vanilla_depth, v_texcoord).r == depthFar
 		? (albedo.a == 0.0 ? ID_SOLID_LIGT : (albedo.a < 1.0 ? ID_TRANS_LIGT : ID_PARTS_LIGT))
 		: ID_SOLID_LIGT;
 	float lightz   = texture(u_gbuffer_lightnormal, vec3(v_texcoord, idLight)).z;

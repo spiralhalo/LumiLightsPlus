@@ -154,9 +154,9 @@ vec2 vanillaClouds(sampler2D cloudsDepthBuffer, float depth, vec2 screenCord, ve
 {
 	float dClouds = texture(cloudsDepthBuffer, screenCord).r;
 
-	if (dClouds >= depth) return vec2(0.0);
+	if (!depthIsReversed ? dClouds >= depth : dClouds <= depth) return vec2(0.0);
 
-	vec4 temp = frx_inverseViewProjectionMatrix * vec4(screenCord * 2.0 - 1.0, dClouds * 2.0 - 1.0, 1.0);
+	vec4 temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(screenCord, dClouds), 1.0);
 	vec3 origin = temp.xyz / temp.w;
 
 	vec2 one_pixel = vec2(1.0) / screenSize; // PERF: use v_invSize
@@ -178,7 +178,7 @@ vec2 vanillaClouds(sampler2D cloudsDepthBuffer, float depth, vec2 screenCord, ve
 		mul0 = -1.0;
 	}
 
-	temp = frx_inverseViewProjectionMatrix * vec4(txc * 2.0 - 1.0, dd * 2.0 - 1.0, 1.0);
+	temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(txc, dd), 1.0);
 	vec3 right = temp.xyz / temp.w;
 
 	txc0 = vec2(screenCord.x, screenCord.y + one_pixel.y);
@@ -196,7 +196,7 @@ vec2 vanillaClouds(sampler2D cloudsDepthBuffer, float depth, vec2 screenCord, ve
 		mul1 = -1.0;
 	}
 
-	temp = frx_inverseViewProjectionMatrix * vec4(txc * 2.0 - 1.0, dd * 2.0 - 1.0, 1.0);
+	temp = frx_inverseViewProjectionMatrix * vec4(viewportCoordinatesToNDCCoordinates(txc, dd), 1.0);
 	vec3 bottom = temp.xyz / temp.w;
 
 	vec3 normal = normalize(cross((right - origin) * mul0, (bottom - origin) * mul1));
@@ -224,7 +224,7 @@ vec4 customClouds(
 	} else {
 		#ifdef VOLUMETRIC_CLOUDS
 		#if VOLUMETRIC_CLOUD_MODE == VOLUMETRIC_CLOUD_MODE_SKYBOX
-		if (depth != 1. || toSky.y <= 0) return vec4(0.0);
+		if (depth != depthFar || toSky.y <= 0) return vec4(0.0);
 		#endif
 
 		float maxDist = frx_viewDistance * 4.; // actual far plane, prevents clipping

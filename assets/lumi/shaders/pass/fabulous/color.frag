@@ -188,7 +188,7 @@ void main()
 			}
 		}
 
-		if (depth_solid > MinimumDepth)
+		if (!depthIsReversed ? depth_solid > MinimumDepth : depth_solid < MinimumDepth)
 		{
 			float fogged_dist = length(solid_eyePos);
 
@@ -205,7 +205,7 @@ void main()
 
 			// fog behind translucent terrain only, for perfect reflection
 			#ifndef FORWARD_TRANSLUCENT
-			if (depth_solid > depth_translucent)
+			if (!depthIsReversed ? depth_solid > depth_translucent : depth_solid < depth_translucent)
 			{
 				solid_output = solid_fogged_output;
 			}
@@ -347,7 +347,7 @@ void main()
 					baseMisc_translucent
 				);
 				
-				if (depth_translucent > MinimumDepth)
+				if (!depthIsReversed ? depth_translucent > MinimumDepth : depth_translucent < MinimumDepth)
 				{
 					float fogged_dist = length(translucent_eyePos);
 					translucent_output =  mix(

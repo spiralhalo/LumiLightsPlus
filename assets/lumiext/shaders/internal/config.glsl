@@ -6,7 +6,10 @@
 
 #ifndef PBRX_OVERRIDE_SETTINGS
 //
-	#include respackopts:config_supplier
+
+// Canvas don't support indented include
+#include respackopts:config_supplier
+
 	#ifndef respackopts_loaded
 	//
 		#define LUMIEXT_MaterialCoverage_ApplyAll 0
@@ -20,7 +23,8 @@
 		#define LUMIEXT_BevelMode_TextureBump 1
 		#define LUMIEXT_BevelMode_Off 2
 
-		#include lumiext:userconfig.glsl
+// Canvas don't support indented include
+#include lumiext:userconfig.glsl
 
 		#if LUMIEXT_EnablePBRExtB == 1
 			#define LUMIEXT_EnablePBRExt

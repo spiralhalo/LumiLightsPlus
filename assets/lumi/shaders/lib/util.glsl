@@ -14,16 +14,6 @@
 #define hdr_toSRGB(x) pow(x, vec3(1.0 / hdr_gamma))
 #define hdr_fromGammaf(x) pow(x, hdr_gamma)
 
-#define safeDiv(x, y) x / (y == 0.0 ? 1.0 : y)
-
-float l2_min3(vec3 vec) {
-	return min(vec.x, min(vec.y, vec.z));
-}
-
-float l2_max3(vec3 vec) {
-	return max(vec.x, max(vec.y, vec.z));
-}
-
 float viewportDepthToNDCDepth(float viewportDepth) {
 	// ndc.z is between [0;1]
 	#if defined CANPIPE_Z_ZERO_TO_ONE

@@ -35,7 +35,7 @@ vec4 celestFrag(in Rect celestRect, sampler2DArray resources, vec3 worldVec)
 				vec2 fullMoonUV	   = celestUV * vec2(0.25, 0.5);
 				vec3 fullMoonColor = texture(resources, vec3(fullMoonUV, ID_RES_MOON)).rgb;
 
-				opacity = l2_max3(fullMoonColor);
+				opacity = max(fullMoonColor.r, max(fullMoonColor.g, fullMoonColor.b));
 				opacity = min(1.0, opacity * 3.0);
 
 				celestUV.x *= 0.25;

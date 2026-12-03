@@ -196,7 +196,7 @@
 			float NdotL  = clamp(rawNdL, 0.0, 1.0);
 
 			// darken diffuse on conductive materials
-			float dielectricity = 1.0 - l2_max3(f0);
+			float dielectricity = 1.0 - max(f0.x, max(f0.y, f0.z));
 
 			float diffuseNdotL = diffuseNdL(NdotL, alpha, disableDiffuse, dielectricity);
 

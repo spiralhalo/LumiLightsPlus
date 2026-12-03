@@ -246,7 +246,8 @@ vec4 customClouds(
 	float night = frx_worldIsMoonlit * frx_skyLightTransitionFactor; // night cloud brightening hack
 	float rainCloudBrightness = 1.0 - hdr_fromGammaf(frx_smoothedRainGradient) * 0.2 - hdr_fromGammaf(frx_smoothedThunderGradient) * 0.1; // emulate dark clouds
 	float celestLuminance = lightLuminanceUnclamped(atmosv_CelestialRadiance);
-	vec3  celestRadiance = safeDiv(atmosv_CelestialRadiance, celestLuminance) * min(1.0, celestLuminance) * DEF_SKY_STR * result.x * mix(0.6, 0.12, night); // magic multiplier
+	vec3  safeDivision = atmosv_CelestialRadiance / (celestLuminance != 0.0 ? celestLuminance : 1.0);
+	vec3  celestRadiance = safeDivision * min(1.0, celestLuminance) * DEF_SKY_STR * result.x * mix(0.6, 0.12, night); // magic multiplier
 
 	#ifdef VOLUMETRIC_CLOUDS
 	if (frx_worldIsMoonlit == 1) {

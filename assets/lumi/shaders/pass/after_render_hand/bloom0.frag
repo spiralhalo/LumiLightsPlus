@@ -26,7 +26,7 @@ void main()
 	float emissive = lightz;
 
 	vec4 base = hdr_inverseTonemap(texture(u_input, v_texcoord));
-	float luminance = l2_max3(base.rgb); //use max instead of luminance to get some lava action
+	float luminance = max(base.r, max(base.g, base.b)); //use max instead of luminance to get some lava action
 	
 	const float MIN_LUM = 1.0;
 	const float MAX_LUM = max(10.0, DEF_SUNLIGHT_STR); //if your screen is already bright by sunlight you probably don't want bloom anyway
@@ -42,6 +42,6 @@ void main()
 
 	float clipping_point = 12.5 * BLOOM_SCALE;
 	if (any(greaterThan(fragColor, vec4(clipping_point)))) {
-		fragColor *= clipping_point / l2_max3(fragColor.rgb);	
+		fragColor *= clipping_point / max(fragColor.r, max(fragColor.g, fragColor.b));
 	}
 }

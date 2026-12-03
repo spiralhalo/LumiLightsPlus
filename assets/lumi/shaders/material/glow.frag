@@ -1,6 +1,5 @@
 #include frex:shaders/api/fragment.glsl
 #include frex:shaders/lib/math.glsl
-#include lumi:shaders/lib/util.glsl
 
 /**********************************************
 	lumi:shaders/material/glow.frag

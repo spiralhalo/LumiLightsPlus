@@ -1,0 +1,5 @@
+{
+	"blendMode": "translucent",
+	"disableAo": true,
+	"fragmentSource": "lumi:shaders/material/flowing_water.frag"
+}

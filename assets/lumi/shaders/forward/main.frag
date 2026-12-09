@@ -125,6 +125,11 @@ void frx_pipelineFragment()
 		frx_fragColor.rgba += vec4(wtrNs * wtrNs * wtrNs);
 		#endif
 
+		// Chunk fade
+		#if defined CANPIPE_TERRAIN
+		frx_fragColor = mix(frx_fogColor * vec4(vec3(1.0), frx_fragColor.a), frx_fragColor, canpipe_chunkVisibility);
+		#endif
+
 		// if (frx_fragRoughness == 0.0) 
 		// {
 		// 	frx_fragRoughness = 1.0; // TODO: fix assumption?
@@ -264,7 +269,7 @@ void frx_pipelineFragment()
 					screenCoord,
 					screenSize,
 					true
-					);
+				);
 
 				vec3 toFrag = normalize(pv_eyePos);
 				

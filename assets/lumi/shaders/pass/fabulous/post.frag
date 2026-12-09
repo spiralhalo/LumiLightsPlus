@@ -293,7 +293,7 @@ void main()
 			color_entity_hitbox.a
 		);
 
-		if (depth_entity_hitbox > depth_translucent && after.a > 0.0)
+		if ((!depthIsReversed ? depth_entity_hitbox > depth_translucent : depth_entity_hitbox < depth_translucent) && after.a > 0.0)
 		{
 			color_entity_hitbox = max(vec4(0.0), color_entity_hitbox * (1.0 - after));
 		}
